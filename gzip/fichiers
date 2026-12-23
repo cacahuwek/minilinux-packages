@@ -1,0 +1,5 @@
+usr/bin/gunzip
+usr/bin/gzip
+usr/bin/zcat
+usr/bin/zgrep
+usr/bin/zless

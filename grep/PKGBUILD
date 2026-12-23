@@ -1,0 +1,24 @@
+pkgname=grep
+pkgver=3.12
+pkgrel=1
+pkgdesc="Recherche de texte"
+arch=('x86_64')
+url="https://ftp.gnu.org/gnu/grep"
+license=('GPL-3.0-or-later')
+depends=('glibc')
+source=("grep-3.12.tar.xz::https://ftp.gnu.org/gnu/grep/grep-3.12.tar.xz")
+sha256sums=('2649b27c0e90e632eadcd757be06c6e9a4f48d941de51e7c0f83ff76408a07b9')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "grep-3.12"
+    ./configure --prefix=/usr --disable-nls --without-selinux --disable-acl --disable-perl-regexp
+    make
+}
+
+package() {
+    cd "grep-3.12"
+    make DESTDIR="$pkgdir" install
+    garder
+}

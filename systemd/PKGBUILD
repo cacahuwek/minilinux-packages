@@ -1,0 +1,154 @@
+pkgname=systemd
+pkgver=263
+pkgrel=1
+pkgdesc="Système d'init et services"
+arch=('x86_64')
+url="https://github.com/systemd/systemd"
+license=('LGPL-2.1-or-later')
+# libblkid, libmount et libcrypt sont chargées à l'exécution (dlopen)
+depends=('glibc' 'libxcrypt' 'minilinux-base' 'util-linux')
+source=("systemd-263.tar.gz::https://github.com/systemd/systemd/archive/refs/tags/v263.tar.gz")
+sha256sums=('0749f85aab882f95d0125077682276e4b3553af9e818ac10a8e16844f46c6851')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "systemd-263"
+    meson setup build -Dmode=release \
+        -Dlibc=glibc \
+        -Dsplit-bin=false \
+        -Dcompat-sysv-interfaces=false \
+        -Dmount-path=/usr/bin/mount \
+        -Dumount-path=/usr/bin/umount \
+        -Dsulogin-path=/usr/bin/sulogin \
+        -Dnologin-path=/usr/bin/nologin \
+        -Ddefault-keymap=us \
+        -Ddefault-locale=C.UTF-8 \
+        -Dfallback-hostname=minilinux \
+        -Ddefault-network=true \
+        -Dpam=disabled \
+        -Dselinux=disabled \
+        -Dapparmor=disabled \
+        -Daudit=disabled \
+        -Dseccomp=disabled \
+        -Dacl=disabled \
+        -Dsmack=false \
+        -Dima=false \
+        -Dblkid=enabled \
+        -Dlibmount=enabled \
+        -Dlibcrypt=enabled \
+        -Dfdisk=disabled \
+        -Dgcrypt=disabled \
+        -Dgnutls=disabled \
+        -Dopenssl=disabled \
+        -Dp11kit=disabled \
+        -Dlibfido2=disabled \
+        -Dtpm2=disabled \
+        -Delfutils=disabled \
+        -Dlibcurl=disabled \
+        -Didn=false \
+        -Dlibidn2=disabled \
+        -Dmicrohttpd=disabled \
+        -Dqrencode=disabled \
+        -Dpwquality=disabled \
+        -Dpasswdqc=disabled \
+        -Dxkbcommon=disabled \
+        -Dlibarchive=disabled \
+        -Dzlib=disabled \
+        -Dbzip2=disabled \
+        -Dxz=disabled \
+        -Dlz4=disabled \
+        -Dzstd=disabled \
+        -Dkmod=disabled \
+        -Dlibcryptsetup=disabled \
+        -Dpcre2=disabled \
+        -Ddbus=disabled \
+        -Dglib=disabled \
+        -Dpolkit=disabled \
+        -Dbpf-framework=disabled \
+        -Dvmlinux-h=disabled \
+        -Dxenctrl=disabled \
+        -Dbacklight=false \
+        -Dbattery-check=disabled \
+        -Dbinfmt=false \
+        -Dclonesetup=disabled \
+        -Dcoredump=false \
+        -Defi=false \
+        -Denvironment-d=false \
+        -Dfirstboot=false \
+        -Dgrowfs=disabled \
+        -Dhibernate=false \
+        -Dhomed=disabled \
+        -Dhostnamed=false \
+        -Dhwdb=false \
+        -Dimds=disabled \
+        -Dimportd=disabled \
+        -Dintegritysetup=disabled \
+        -Dkernel-install=false \
+        -Dldconfig=false \
+        -Dlocaled=false \
+        -Dlogind=false \
+        -Dmachined=false \
+        -Dmeasure=disabled \
+        -Dmountfsd=false \
+        -Dnetworkd=true \
+        -Dnspawn=disabled \
+        -Dnsresourced=false \
+        -Dnss-myhostname=false \
+        -Dnss-mymachines=disabled \
+        -Dnss-resolve=disabled \
+        -Dnss-systemd=false \
+        -Doomd=false \
+        -Dportabled=false \
+        -Dpstore=false \
+        -Dptybroker=disabled \
+        -Dquotacheck=false \
+        -Drandomseed=true \
+        -Dremote=disabled \
+        -Drepart=disabled \
+        -Dreport=disabled \
+        -Dresolve=true \
+        -Drfkill=false \
+        -Dsleep=disabled \
+        -Dstorage=disabled \
+        -Dstoragetm=false \
+        -Dsysext=false \
+        -Dsysinstall=false \
+        -Dsysupdate=disabled \
+        -Dsysupdated=disabled \
+        -Dsysusers=true \
+        -Dtimedated=false \
+        -Dtimesyncd=true \
+        -Dtmpfiles=true \
+        -Duserdb=false \
+        -Dukify=disabled \
+        -Dutmp=true \
+        -Dvalidatefs=disabled \
+        -Dvarlink-monitord=false \
+        -Dvarlink-sftp=false \
+        -Dvconsole=true \
+        -Dveritysetup=disabled \
+        -Dvmspawn=disabled \
+        -Dxdg-autostart=false \
+        -Dman=disabled \
+        -Dhtml=disabled \
+        -Dtranslations=false \
+        -Dtests=false \
+        -Dinstall-tests=false \
+        -Dbootloader=disabled \
+        -Danalyze=true \
+        -Dprefix=/usr \
+        -Dlocalstatedir=/var \
+        -Dsysconfdir=/etc \
+        -Dbuildtype=release
+    ninja -C build
+}
+
+package() {
+    cd "systemd-263"
+    DESTDIR="$pkgdir" ninja -C build install
+    fusionner_sbin
+    # bibliothèques publiques dans /usr/lib ; les internes restent dans x86_64-linux-gnu/systemd
+    mv "$pkgdir"/usr/lib/x86_64-linux-gnu/lib{systemd,udev}.so.* "$pkgdir/usr/lib/"
+    garder
+}

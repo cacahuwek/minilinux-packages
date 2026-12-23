@@ -1,0 +1,25 @@
+pkgname=gnupg
+pkgver=2.5.25
+pkgrel=1
+pkgdesc="Signatures et chiffrement OpenPGP"
+arch=('x86_64')
+url="https://gnupg.org/ftp/gcrypt"
+license=('GPL-3.0-or-later')
+depends=('glibc' 'libassuan' 'libgcrypt' 'libgpg-error' 'npth' 'zlib')
+source=("gnupg-2.5.25.tar.bz2::https://gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.25.tar.bz2")
+sha256sums=('cb92f9dd4815d2206682a0eb93e9dec884cf9bcead374ae6a7ca91df9f250091')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "gnupg-2.5.25"
+    sysroot_env
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static --disable-nls --disable-doc --with-libgpg-error-prefix="$SYSROOT/usr" --with-libassuan-prefix="$SYSROOT/usr" --with-libgcrypt-prefix="$SYSROOT/usr" --with-ksba-prefix="$SYSROOT/usr" --with-npth-prefix="$SYSROOT/usr" --disable-ldap --disable-gnutls --disable-ntbtls --disable-sqlite --disable-scdaemon --disable-tpm2d --disable-gpgsm --disable-bzip2 --without-readline --disable-tests
+    make
+}
+
+package() {
+    cd "gnupg-2.5.25"
+    make DESTDIR="$pkgdir" install
+    garder
+}

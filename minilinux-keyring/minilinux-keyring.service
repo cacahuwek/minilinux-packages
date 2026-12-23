@@ -1,0 +1,6 @@
+[Unit]
+Description=Trousseau de clés de pacman
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/minilinux/init-keyring

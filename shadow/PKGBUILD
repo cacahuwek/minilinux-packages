@@ -1,0 +1,24 @@
+pkgname=shadow
+pkgver=4.20.5
+pkgrel=1
+pkgdesc="Comptes, mots de passe et connexion"
+arch=('x86_64')
+url="https://github.com/shadow-maint/shadow"
+license=('BSD-3-Clause')
+depends=('glibc' 'libxcrypt')
+source=("shadow-4.20.5.tar.xz::https://github.com/shadow-maint/shadow/releases/download/4.20.5/shadow-4.20.5.tar.xz")
+sha256sums=('31bd734264278d49e6098282274a20f6bc2fe7224ccecd722a4d21cc45dc980b')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "shadow-4.20.5"
+    ./configure --prefix=/usr --sysconfdir=/etc --without-libpam --disable-logind --disable-nls --without-selinux --without-audit --without-acl --without-attr --without-libbsd --without-tcb --without-sssd --disable-man --disable-shared --with-group-name-max-length=32
+    make
+}
+
+package() {
+    cd "shadow-4.20.5"
+    make DESTDIR="$pkgdir" install
+    garder
+}

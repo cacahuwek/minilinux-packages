@@ -1,0 +1,20 @@
+# Repris du paquet binaire d'Ubuntu, le même que celui de l'hôte.
+pkgname=libxcrypt
+pkgver=4.5.1
+pkgrel=1
+pkgdesc="Hachage des mots de passe"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu"
+license=('LGPL-2.1-or-later')
+depends=('glibc')
+source=("libcrypt1_4.5.1-1_amd64.deb::https://launchpad.net/ubuntu/+archive/primary/+files/libcrypt1_4.5.1-1_amd64.deb")
+noextract=('libcrypt1_4.5.1-1_amd64.deb')
+sha256sums=('57ab343c3dd28ce7101dc4e23de4e9d5bd3e58c6cb0ecd5ba0c42a877fc8868a')
+options=('!strip')
+
+. "$startdir/../commun.sh"
+
+package() {
+    extraire_debs
+    garder
+}

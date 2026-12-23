@@ -1,0 +1,18 @@
+pkgname=minilinux-base
+pkgver=1.0
+pkgrel=1
+pkgdesc="Arborescence, configuration et scripts de minilinux"
+arch=('x86_64')
+url="https://www.gnu.org/"
+license=('GPL-2.0-or-later')
+depends=()
+backup=('etc/fstab' 'etc/hostname' 'etc/hosts' 'etc/issue.in' 'etc/locale.conf' 'etc/localtime' 'etc/login.defs' 'etc/mke2fs.conf' 'etc/motd' 'etc/nanorc' 'etc/nsswitch.conf' 'etc/profile' 'etc/protocols' 'etc/services' 'etc/shells' 'etc/systemd/journald.conf' 'etc/systemd/networkd.conf' 'etc/systemd/resolved.conf' 'etc/systemd/system.conf' 'etc/systemd/system/minilinux-issue.service' 'etc/systemd/timesyncd.conf' 'etc/systemd/user.conf' 'etc/timezone' 'etc/udev/iocost.conf' 'etc/udev/udev.conf' 'etc/vconsole.conf')
+
+package() {
+    cp -a "$startdir/racine/." "$pkgdir/"
+    chown -R 0:0 "$pkgdir"
+    find "$pkgdir" -type d -exec chmod 755 {} +
+    mkdir -p "$pkgdir"/{boot,dev,mnt,proc,run,sys,usr/share,var/lib,var/log}
+    install -dm700 "$pkgdir/root"
+    install -dm1777 "$pkgdir/tmp" "$pkgdir/var/tmp"
+}

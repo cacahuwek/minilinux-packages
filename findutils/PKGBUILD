@@ -1,0 +1,24 @@
+pkgname=findutils
+pkgver=4.11.0
+pkgrel=1
+pkgdesc="find et xargs"
+arch=('x86_64')
+url="https://ftp.gnu.org/gnu/findutils"
+license=('GPL-3.0-or-later')
+depends=('glibc')
+source=("findutils-4.11.0.tar.xz::https://ftp.gnu.org/gnu/findutils/findutils-4.11.0.tar.xz")
+sha256sums=('bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "findutils-4.11.0"
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-nls --without-selinux
+    make
+}
+
+package() {
+    cd "findutils-4.11.0"
+    make DESTDIR="$pkgdir" install
+    garder
+}

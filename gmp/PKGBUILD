@@ -1,0 +1,20 @@
+# Repris du paquet binaire d'Ubuntu, le même que celui de l'hôte.
+pkgname=gmp
+pkgver=6.3.0
+pkgrel=1
+pkgdesc="Calcul en précision arbitraire"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu"
+license=('LGPL-3.0-or-later')
+depends=('glibc')
+source=("libgmp10_6.3.0+dfsg-5ubuntu2_amd64.deb::https://launchpad.net/ubuntu/+archive/primary/+files/libgmp10_6.3.0%2Bdfsg-5ubuntu2_amd64.deb")
+noextract=('libgmp10_6.3.0+dfsg-5ubuntu2_amd64.deb')
+sha256sums=('a9bbe9d4a4bcd5875bbd0f53e67c379bc881d1c1a80522d51dfb4b107cc31819')
+options=('!strip')
+
+. "$startdir/../commun.sh"
+
+package() {
+    extraire_debs
+    garder
+}

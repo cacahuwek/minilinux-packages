@@ -1,0 +1,14 @@
+pkgname=ca-certificates
+pkgver=20261223
+pkgrel=1
+pkgdesc="Certificats racine de Mozilla"
+arch=('x86_64')
+url="https://curl.se/docs/caextract.html"
+license=('MPL-2.0')
+depends=()
+source=("cacert.pem::https://curl.se/ca/cacert.pem")
+sha256sums=('e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12')
+
+package() {
+    install -Dm644 cacert.pem "$pkgdir/etc/ssl/cert.pem"
+}

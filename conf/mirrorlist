@@ -1,0 +1,8 @@
+# Dépôt public : une release GitHub par version de minilinux
+Server = https://github.com/cacahuwek/minilinux-packages/releases/download/1.0-x86_64
+
+# Dépôt local pour tester des paquets avant de les publier (./pkg/serve.sh sur le PC hôte).
+# Les signer d'abord : ./pkg/publish.sh --sign-only
+# VMware en NAT (adresse de vmnet8 sur l'hôte), puis QEMU :
+#Server = http://172.16.88.1:8000
+#Server = http://10.0.2.2:8000

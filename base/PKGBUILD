@@ -1,0 +1,7 @@
+pkgname=base
+pkgver=1.0
+pkgrel=2
+pkgdesc="Tous les paquets du système minilinux de base"
+arch=('any')
+license=('GPL-2.0-or-later')
+depends=('bash' 'ca-certificates' 'coreutils' 'cpio' 'curl' 'diffutils' 'dosfstools' 'e2fsprogs' 'findutils' 'gawk' 'glibc' 'gmp' 'gnupg' 'gpgme' 'grep' 'grub' 'gzip' 'inetutils' 'iproute2' 'kbd' 'less' 'libarchive' 'libassuan' 'libgcrypt' 'libgpg-error' 'libksba' 'libxcrypt' 'linux-firmware-realtek' 'minilinux-base' 'minilinux-keyring' 'nano' 'ncurses' 'npth' 'openssl' 'pacman' 'procps' 'sed' 'shadow' 'systemd' 'tar' 'util-linux' 'xz' 'zlib' 'zstd')

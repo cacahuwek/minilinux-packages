@@ -1,0 +1,10 @@
+usr/bin/chpasswd
+usr/bin/groupadd
+usr/bin/groupdel
+usr/bin/login
+usr/bin/passwd
+usr/bin/pwck
+usr/bin/su
+usr/bin/useradd
+usr/bin/userdel
+usr/bin/usermod

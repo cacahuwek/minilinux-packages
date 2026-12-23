@@ -1,0 +1,4 @@
+usr/bin/hostname
+usr/bin/ifconfig
+usr/bin/ping
+usr/bin/traceroute

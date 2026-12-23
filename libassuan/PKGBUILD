@@ -1,0 +1,25 @@
+pkgname=libassuan
+pkgver=3.0.2
+pkgrel=1
+pkgdesc="Communication entre composants GnuPG"
+arch=('x86_64')
+url="https://gnupg.org/ftp/gcrypt"
+license=('LGPL-2.1-or-later')
+depends=('glibc' 'libgpg-error')
+source=("libassuan-3.0.2.tar.bz2::https://gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2")
+sha256sums=('d2931cdad266e633510f9970e1a2f346055e351bb19f9b78912475b8074c36f6')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "libassuan-3.0.2"
+    sysroot_env
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static --disable-nls --disable-doc --with-libgpg-error-prefix="$SYSROOT/usr" 
+    make
+}
+
+package() {
+    cd "libassuan-3.0.2"
+    make DESTDIR="$pkgdir" install
+    garder
+}

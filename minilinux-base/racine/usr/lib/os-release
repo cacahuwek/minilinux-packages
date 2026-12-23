@@ -1,0 +1,4 @@
+NAME="minilinux"
+PRETTY_NAME="minilinux (GNU/Linux minimal)"
+ID=minilinux
+HOME_URL="https://www.gnu.org/"

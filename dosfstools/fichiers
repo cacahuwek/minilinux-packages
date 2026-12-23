@@ -1,0 +1,3 @@
+usr/bin/fatlabel
+usr/bin/fsck.fat
+usr/bin/mkfs.fat

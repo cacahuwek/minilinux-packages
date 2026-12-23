@@ -1,0 +1,25 @@
+pkgname=libarchive
+pkgver=3.8.12
+pkgrel=1
+pkgdesc="Lecture et écriture d'archives, bsdtar"
+arch=('x86_64')
+url="https://github.com/libarchive/libarchive"
+license=('BSD-2-Clause')
+depends=('glibc' 'openssl' 'xz' 'zlib' 'zstd')
+source=("libarchive-3.8.12.tar.gz::https://github.com/libarchive/libarchive/releases/download/v3.8.12/libarchive-3.8.12.tar.gz")
+sha256sums=('6f7a14d9988277aa115ef9b6c83a4aaae8e0ff0aa5861ed1e743dbd81f4d7454')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "libarchive-3.8.12"
+    sysroot_env
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static --without-xml2 --without-expat --without-bz2lib --without-lz4 --without-libb2 --without-nettle --without-iconv --disable-acl --disable-xattr
+    make
+}
+
+package() {
+    cd "libarchive-3.8.12"
+    make DESTDIR="$pkgdir" install
+    garder
+}

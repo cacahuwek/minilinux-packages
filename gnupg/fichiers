@@ -1,0 +1,5 @@
+usr/bin/gpg
+usr/bin/gpg-agent
+usr/bin/gpg-connect-agent
+usr/bin/gpgconf
+usr/bin/gpgv

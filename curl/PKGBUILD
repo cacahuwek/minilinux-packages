@@ -1,0 +1,25 @@
+pkgname=curl
+pkgver=8.24.0
+pkgrel=1
+pkgdesc="Téléchargement HTTP(S)"
+arch=('x86_64')
+url="https://curl.se/download"
+license=('curl')
+depends=('ca-certificates' 'glibc' 'openssl' 'zlib' 'zstd')
+source=("curl-8.24.0.tar.gz::https://curl.se/download/curl-8.24.0.tar.gz")
+sha256sums=('879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "curl-8.24.0"
+    sysroot_env
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static --with-openssl --with-zlib --with-zstd --with-ca-bundle=/etc/ssl/cert.pem --without-libpsl --without-libidn2 --without-brotli --without-nghttp2 --without-libssh2 --disable-ldap --disable-manual --disable-docs
+    make
+}
+
+package() {
+    cd "curl-8.24.0"
+    make DESTDIR="$pkgdir" install
+    garder
+}

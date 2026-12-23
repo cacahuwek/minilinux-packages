@@ -1,0 +1,11 @@
+usr/bin/chattr
+usr/bin/debugfs
+usr/bin/dumpe2fs
+usr/bin/e2fsck
+usr/bin/e2label
+usr/bin/fsck.ext4
+usr/bin/lsattr
+usr/bin/mke2fs
+usr/bin/mkfs.ext4
+usr/bin/resize2fs
+usr/bin/tune2fs

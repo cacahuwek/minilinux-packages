@@ -1,0 +1,23 @@
+# Repris du paquet binaire d'Ubuntu, le même que celui de l'hôte.
+pkgname=ncurses
+pkgver=6.6
+pkgrel=1
+pkgdesc="Bibliothèques de terminal et terminfo"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu"
+license=('MIT')
+depends=('glibc')
+source=("libtinfo6_6.6+20251231-1_amd64.deb::https://launchpad.net/ubuntu/+archive/primary/+files/libtinfo6_6.6%2B20251231-1_amd64.deb"
+        "libncursesw6_6.6+20251231-1_amd64.deb::https://launchpad.net/ubuntu/+archive/primary/+files/libncursesw6_6.6%2B20251231-1_amd64.deb"
+        "ncurses-base_6.6+20251231-1_all.deb::https://launchpad.net/ubuntu/+archive/primary/+files/ncurses-base_6.6%2B20251231-1_all.deb"
+        "ncurses-term_6.6+20251231-1_all.deb::https://launchpad.net/ubuntu/+archive/primary/+files/ncurses-term_6.6%2B20251231-1_all.deb")
+noextract=('libtinfo6_6.6+20251231-1_amd64.deb' 'libncursesw6_6.6+20251231-1_amd64.deb' 'ncurses-base_6.6+20251231-1_all.deb' 'ncurses-term_6.6+20251231-1_all.deb')
+sha256sums=('42705a701a98d84c203c6f96f08c6fd6a29a1ef978683e1ffbf0e27535b20ddb' 'f41108de5823fee85bd355a06b2939b2c8fe2f6df267c4fa45435544990ec6ff' 'c36efa1e8456f40595f910047d2ebae8f51dcb918ca91c2da94ff733a00630a7' '23b67d85b6c8857fd40aded8554f59751460c8d35f0a0573562021480acbca62')
+options=('!strip')
+
+. "$startdir/../commun.sh"
+
+package() {
+    extraire_debs
+    garder
+}

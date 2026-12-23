@@ -1,0 +1,5 @@
+usr/bin/unxz
+usr/bin/xz
+usr/bin/xzcat
+usr/lib/liblzma.so.5
+usr/lib/liblzma.so.5.8.5

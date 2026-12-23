@@ -1,0 +1,9 @@
+export PATH=/usr/bin
+export LANG=C.UTF-8
+export EDITOR=nano
+export PAGER=less
+export LESS=-R
+PS1='\u@\h:\w\$ '
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+alias ll='ls -lh'

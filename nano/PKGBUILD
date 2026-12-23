@@ -1,0 +1,24 @@
+pkgname=nano
+pkgver=9.4
+pkgrel=1
+pkgdesc="Éditeur de texte"
+arch=('x86_64')
+url="https://ftp.gnu.org/gnu/nano"
+license=('GPL-3.0-or-later')
+depends=('glibc' 'ncurses')
+source=("nano-9.4.tar.xz::https://ftp.gnu.org/gnu/nano/nano-9.4.tar.xz")
+sha256sums=('f3b688f50d7458cd6cfcea1200a8dad7405fe92da7036200eb7ecf42480c99be')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "nano-9.4"
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-nls --disable-libmagic --enable-utf8
+    make
+}
+
+package() {
+    cd "nano-9.4"
+    make DESTDIR="$pkgdir" install
+    garder
+}

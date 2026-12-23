@@ -1,0 +1,24 @@
+pkgname=inetutils
+pkgver=2.6
+pkgrel=1
+pkgdesc="ping, traceroute, ifconfig et hostname"
+arch=('x86_64')
+url="https://ftp.gnu.org/gnu/inetutils"
+license=('GPL-3.0-or-later')
+depends=('glibc')
+source=("inetutils-2.6.tar.xz::https://ftp.gnu.org/gnu/inetutils/inetutils-2.6.tar.xz")
+sha256sums=('68bedbfeaf73f7d86be2a7d99bcfbd4093d829f52770893919ae174c0b2357ca')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "inetutils-2.6"
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-nls --disable-servers --disable-clients --enable-ping --enable-hostname --enable-ifconfig --enable-traceroute --without-pam --without-shishi --without-krb5
+    make
+}
+
+package() {
+    cd "inetutils-2.6"
+    make DESTDIR="$pkgdir" install
+    garder
+}

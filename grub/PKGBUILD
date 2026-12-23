@@ -1,0 +1,39 @@
+pkgname=grub
+pkgver=2.14
+pkgrel=1
+pkgdesc="Chargeur de démarrage (BIOS et UEFI)"
+arch=('x86_64')
+url="https://ftp.gnu.org/gnu/grub"
+license=('GPL-3.0-or-later')
+depends=('glibc')
+source=("grub-2.14.tar.xz::https://ftp.gnu.org/gnu/grub/grub-2.14.tar.xz")
+sha256sums=('bc8d3c73535b8838d8c8e2654d73edc4e6ae8c8acdb45d5df5dc9a1547446d43')
+# strip rendrait les modules de GRUB inutilisables
+options=('!strip')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "grub-2.14"
+    local p
+    # GRUB choisit lui-même ses options : avec -O2, son image BIOS est inutilisable
+    unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
+    # genmoddep.awk exige gawk, absent de l'hôte (mawk) : prendre celui de minilinux
+    export AWK=$(realpath "$startdir/../../rootfs/usr/bin/gawk")
+    for p in pc:i386 efi:x86_64; do
+        mkdir -p build-${p%:*}
+        (cd build-${p%:*} && ../configure --prefix=/usr --sysconfdir=/etc --sbindir=/usr/bin --disable-nls --disable-werror --disable-grub-mkfont --disable-grub-mount --disable-device-mapper --disable-libzfs --disable-liblzma \
+            --with-platform=${p%:*} --target=${p#*:} &&
+            # avec --image-base, l'image BIOS est décalée de 0x74 octets et grub-install la refuse
+            sed -i 's/^TARGET_IMG_BASE_LDOPT = .*/TARGET_IMG_BASE_LDOPT = -Wl,-Ttext/' Makefile grub-core/Makefile &&
+            make)
+    done
+}
+
+package() {
+    cd "grub-2.14"
+    make -C build-pc DESTDIR="$pkgdir" install
+    make -C build-efi DESTDIR="$pkgdir" install
+    garder
+    strip "$pkgdir"/usr/bin/* 2>/dev/null || true
+}

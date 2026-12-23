@@ -1,0 +1,4 @@
+usr/bin/unzstd
+usr/bin/zstd
+usr/lib/libzstd.so.1
+usr/lib/libzstd.so.1.6.0

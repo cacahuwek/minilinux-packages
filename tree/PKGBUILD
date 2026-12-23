@@ -1,0 +1,20 @@
+pkgname=tree
+pkgver=2.3.2
+pkgrel=2
+pkgdesc="Affiche le contenu des dossiers sous forme d'arbre"
+arch=('x86_64')
+url="https://github.com/Old-Man-Programmer/tree"
+license=('GPL-2.0-or-later')
+depends=('glibc')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgver.tar.gz")
+sha256sums=('22cf32e84e3eb508d97a9e991c2c3cc006b9dcf4afed201d96311c5c57d08fcf')
+
+build() {
+    cd "$pkgname-$pkgver"
+    make
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    make PREFIX="$pkgdir/usr" MANDIR="$pkgdir/usr/share/man" install
+}

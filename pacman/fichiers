@@ -1,0 +1,12 @@
+etc/pacman.conf
+etc/pacman.d/mirrorlist
+usr/bin/pacman
+usr/bin/pacman-conf
+usr/bin/pacman-db-upgrade
+usr/bin/pacman-key
+usr/bin/testpkg
+usr/bin/vercmp
+usr/lib/libalpm.so.16
+usr/lib/libalpm.so.16.0.0
+usr/share/makepkg/util/message.sh
+usr/share/makepkg/util/parseopts.sh

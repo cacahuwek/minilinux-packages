@@ -1,0 +1,24 @@
+pkgname=sed
+pkgver=4.10
+pkgrel=1
+pkgdesc="Éditeur de flux"
+arch=('x86_64')
+url="https://ftp.gnu.org/gnu/sed"
+license=('GPL-3.0-or-later')
+depends=('glibc')
+source=("sed-4.10.tar.xz::https://ftp.gnu.org/gnu/sed/sed-4.10.tar.xz")
+sha256sums=('b8e72182b2ec96a3574e2998c47b7aaa64cc20ce000d8e9ac313cc07cecf28c7')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "sed-4.10"
+    ./configure --prefix=/usr --disable-nls --disable-acl --disable-xattr --without-selinux
+    make
+}
+
+package() {
+    cd "sed-4.10"
+    make DESTDIR="$pkgdir" install
+    garder
+}

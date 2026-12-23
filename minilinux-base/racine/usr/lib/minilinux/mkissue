@@ -1,0 +1,11 @@
+#!/bin/bash
+# Génère /run/issue (texte affiché au-dessus de l'invite de connexion, /etc/issue y pointe)
+{
+    cat /etc/issue.in
+    [ -f /etc/minilinux-build ] && echo "  build $(cat /etc/minilinux-build)"
+    if grep -qw minilinux.live /proc/cmdline; then
+        echo "  *** SYSTÈME LIVE (en RAM) : connectez-vous (root / root) puis tapez"
+        echo "  ***   minilinux-install    pour installer minilinux sur un disque."
+    fi
+    echo
+} > /run/issue

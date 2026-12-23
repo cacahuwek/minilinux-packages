@@ -1,0 +1,24 @@
+pkgname=coreutils
+pkgver=9.12
+pkgrel=1
+pkgdesc="Commandes de base GNU (ls, cp, cat...)"
+arch=('x86_64')
+url="https://ftp.gnu.org/gnu/coreutils"
+license=('GPL-3.0-or-later')
+depends=('glibc' 'gmp')
+source=("coreutils-9.12.tar.xz::https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz")
+sha256sums=('a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "coreutils-9.12"
+    ./configure --prefix=/usr --disable-nls --disable-acl --disable-xattr --without-selinux --without-openssl --without-gmp --disable-libcap --without-libintl-prefix
+    make
+}
+
+package() {
+    cd "coreutils-9.12"
+    make DESTDIR="$pkgdir" install
+    garder
+}

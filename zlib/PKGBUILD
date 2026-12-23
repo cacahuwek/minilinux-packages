@@ -1,0 +1,25 @@
+pkgname=zlib
+pkgver=1.4
+pkgrel=1
+pkgdesc="Bibliothèque de compression"
+arch=('x86_64')
+url="https://github.com/madler/zlib"
+license=('Zlib')
+depends=('glibc')
+source=("zlib-1.4.tar.gz::https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz")
+sha256sums=('02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "zlib-1.4"
+    sysroot_env
+    ./configure --prefix=/usr 
+    make
+}
+
+package() {
+    cd "zlib-1.4"
+    make DESTDIR="$pkgdir" install
+    garder
+}

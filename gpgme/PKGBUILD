@@ -1,0 +1,25 @@
+pkgname=gpgme
+pkgver=2.3.1
+pkgrel=1
+pkgdesc="Interface de programmation de GnuPG"
+arch=('x86_64')
+url="https://gnupg.org/ftp/gcrypt"
+license=('LGPL-2.1-or-later')
+depends=('glibc' 'libassuan' 'libgpg-error')
+source=("gpgme-2.3.1.tar.bz2::https://gnupg.org/ftp/gcrypt/gpgme/gpgme-2.3.1.tar.bz2")
+sha256sums=('2bf94e0e677e5a8fc31f79dd323f91c5416b36fb851058bc1e8bce39f2642434')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "gpgme-2.3.1"
+    sysroot_env
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static --disable-nls --disable-doc --with-libgpg-error-prefix="$SYSROOT/usr" --with-libassuan-prefix="$SYSROOT/usr" --enable-languages= --disable-gpg-test --disable-gpgsm-test
+    make
+}
+
+package() {
+    cd "gpgme-2.3.1"
+    make DESTDIR="$pkgdir" install
+    garder
+}

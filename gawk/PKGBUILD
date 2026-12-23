@@ -1,0 +1,24 @@
+pkgname=gawk
+pkgver=5.4.2
+pkgrel=1
+pkgdesc="Langage awk de GNU"
+arch=('x86_64')
+url="https://ftp.gnu.org/gnu/gawk"
+license=('GPL-3.0-or-later')
+depends=('glibc')
+source=("gawk-5.4.2.tar.xz::https://ftp.gnu.org/gnu/gawk/gawk-5.4.2.tar.xz")
+sha256sums=('b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "gawk-5.4.2"
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-nls --without-readline --without-mpfr --disable-extensions --disable-pma
+    make
+}
+
+package() {
+    cd "gawk-5.4.2"
+    make DESTDIR="$pkgdir" install
+    garder
+}

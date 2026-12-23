@@ -1,0 +1,27 @@
+pkgname=e2fsprogs
+pkgver=1.47.4
+pkgrel=1
+pkgdesc="Outils pour ext2, ext3 et ext4"
+arch=('x86_64')
+url="https://www.kernel.org/pub/linux"
+license=('GPL-2.0-or-later')
+depends=('glibc')
+source=("e2fsprogs-1.47.4.tar.xz::https://www.kernel.org/pub/linux/kernel/people/tytso/e2fsprogs/v1.47.4/e2fsprogs-1.47.4.tar.xz")
+sha256sums=('fd5bf388cbdbe006a3d3b318d983b2948382440acc85a87f1e7d108653e8db0b')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "e2fsprogs-1.47.4"
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-nls --enable-libblkid --enable-libuuid --disable-uuidd --disable-fuse2fs --disable-defrag --disable-e2scrub --disable-fsck --without-libarchive
+    make
+}
+
+package() {
+    cd "e2fsprogs-1.47.4"
+    make DESTDIR="$pkgdir" install
+    fusionner_sbin
+    ln -sf mke2fs "$pkgdir/usr/bin/mkfs.ext4"
+    ln -sf e2fsck "$pkgdir/usr/bin/fsck.ext4"
+    garder
+}

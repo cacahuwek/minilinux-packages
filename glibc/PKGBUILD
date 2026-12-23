@@ -1,0 +1,21 @@
+# Repris du paquet binaire d'Ubuntu, le même que celui de l'hôte.
+pkgname=glibc
+pkgver=2.43
+pkgrel=1
+pkgdesc="Bibliothèque C de GNU"
+arch=('x86_64')
+url="https://launchpad.net/ubuntu"
+license=('LGPL-2.1-or-later')
+depends=('minilinux-base')
+source=("libc6_2.43-2ubuntu2.8_amd64.deb::https://launchpad.net/ubuntu/+archive/primary/+files/libc6_2.43-2ubuntu2.8_amd64.deb"
+        "libc-bin_2.43-2ubuntu2.8_amd64.deb::https://launchpad.net/ubuntu/+archive/primary/+files/libc-bin_2.43-2ubuntu2.8_amd64.deb")
+noextract=('libc6_2.43-2ubuntu2.8_amd64.deb' 'libc-bin_2.43-2ubuntu2.8_amd64.deb')
+sha256sums=('1e4e2e2194a5fb6261d733097117a9df7437211d14bbe05c573c1047ce2b549e' 'f890c70313734279294846091b35cfe51d02a462795e86b7768b22535bb2defb')
+options=('!strip')
+
+. "$startdir/../commun.sh"
+
+package() {
+    extraire_debs
+    garder
+}

@@ -1,0 +1,3 @@
+# périphérique                           point de montage  type  options   dump fsck
+# (la racine ; UUID réécrit par build-disk.sh et minilinux-install)
+UUID=00000000-0000-0000-0000-000000000000  /               ext4  defaults  0    1

@@ -1,0 +1,52 @@
+#!/bin/bash
+# setkeymap : affiche, liste ou change la disposition du clavier de la console.
+#   setkeymap              affiche la disposition actuelle
+#   setkeymap -l [motif]   liste les dispositions disponibles
+#   setkeymap <nom>        applique <nom> tout de suite et l'enregistre pour les prochains démarrages
+#   setkeymap -t <nom>     applique <nom> sans l'enregistrer (essai)
+CONF=/etc/vconsole.conf
+MAPS=/usr/share/keymaps/i386
+# La table de touches est commune à tous les terminaux virtuels :
+# on la charge via tty1, ce qui marche aussi depuis la console série.
+VT=/dev/tty1
+
+current() { . "$CONF" 2>/dev/null; echo "${KEYMAP:-us (par défaut du noyau)}"; }
+
+case "$1" in
+    "")
+        echo "Disposition actuelle : $(current)"
+        echo "Pour la changer : setkeymap <nom>   (setkeymap -l pour la liste)"
+        ;;
+    -l|--list)
+        for d in "$MAPS"/*/; do
+            names=$(find "$d" -name "*${2}*.map" -printf '%f\n' | sed 's/\.map$//' | sort | tr '\n' ' ')
+            [ -n "$names" ] && printf '%-8s %s\n' "$(basename "$d")" "$names"
+        done | fold -s -w 78
+        ;;
+    -h|--help)
+        sed -n '2,6s/^# \{0,1\}//p' "$0"
+        ;;
+    *)
+        save=1
+        if [ "$1" = "-t" ]; then save=0; shift; fi
+        name=${1%.map}
+        if ! find "$MAPS" -name "$name.map" | grep -q .; then
+            echo "setkeymap : disposition inconnue « $name »." >&2
+            echo "Exemples : fr-latin9, fr, us, uk, de-latin1, be-latin1, fr_CH, dvorak, bepo" >&2
+            echo "Liste complète : setkeymap -l" >&2
+            exit 1
+        fi
+        loadkeys -q -C "$VT" "$name" || exit 1
+        if [ $save = 1 ]; then
+            if [ ! -w "$CONF" ] && [ "$(id -u)" != 0 ]; then
+                echo "Appliquée, mais seul root peut l'enregistrer dans $CONF." >&2
+                exit 1
+            fi
+            sed -i "s/^KEYMAP=.*/KEYMAP=$name/" "$CONF"
+            grep -q '^KEYMAP=' "$CONF" || echo "KEYMAP=$name" >> "$CONF"
+            echo "Disposition « $name » appliquée et enregistrée."
+        else
+            echo "Disposition « $name » appliquée pour cette session (non enregistrée)."
+        fi
+        ;;
+esac

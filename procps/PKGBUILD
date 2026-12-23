@@ -1,0 +1,25 @@
+pkgname=procps
+pkgver=4.0.8
+pkgrel=1
+pkgdesc="ps, top, free, sysctl..."
+arch=('x86_64')
+url="https://gitlab.com/procps-ng/procps"
+license=('GPL-2.0-or-later')
+depends=('glibc' 'ncurses')
+source=("procps-v4.0.8.tar.gz::https://gitlab.com/procps-ng/procps/-/archive/v4.0.8/procps-v4.0.8.tar.gz")
+sha256sums=('b6deed79d141033e745409e4dca20bb520952272e0bd758d8315e9245f7443e4')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "procps-v4.0.8"
+    ./autogen.sh
+    ./configure --prefix=/usr --sysconfdir=/etc --disable-nls --disable-shared --without-systemd --disable-kill --disable-w --disable-pidwait --disable-modern-top
+    make
+}
+
+package() {
+    cd "procps-v4.0.8"
+    make DESTDIR="$pkgdir" install
+    garder
+}

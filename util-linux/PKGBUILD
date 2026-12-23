@@ -1,0 +1,29 @@
+pkgname=util-linux
+pkgver=2.42.4
+pkgrel=1
+pkgdesc="mount, fdisk, lsblk, agetty..."
+arch=('x86_64')
+url="https://www.kernel.org/pub/linux"
+license=('GPL-2.0-or-later')
+depends=('glibc' 'libxcrypt' 'ncurses')
+source=("util-linux-2.42.4.tar.xz::https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz")
+sha256sums=('fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "util-linux-2.42.4"
+    ./configure --prefix=/usr --disable-all-programs --enable-libblkid --enable-libmount --enable-mount --enable-dmesg --enable-agetty --enable-libfdisk --enable-libsmartcols --enable-fdisks --enable-lsblk --enable-blkid --enable-wipefs --enable-libuuid --enable-fsck --enable-sulogin --enable-nologin --disable-nls --without-systemd --without-udev --without-selinux --without-python --without-tinfo --without-ncursesw --without-readline --without-econf --disable-liblastlog2 --disable-pam-lastlog2 --disable-libmount-mountfd-support
+    make
+    # setsid, exclu par --disable-all-programs, se compile à part
+    gcc $CFLAGS -include config.h -Iinclude -DLOCALEDIR='""' -o setsid sys-utils/setsid.c .libs/libcommon.a
+}
+
+package() {
+    cd "util-linux-2.42.4"
+    make DESTDIR="$pkgdir" install
+    install -Dm755 setsid "$pkgdir/usr/bin/setsid"
+    garder
+    # montages réservés à root, comme dans le système d'origine
+    chmod 755 "$pkgdir"/usr/bin/{mount,umount}
+}

@@ -1,0 +1,25 @@
+pkgname=libksba
+pkgver=1.9.2
+pkgrel=1
+pkgdesc="Certificats X.509 de GnuPG"
+arch=('x86_64')
+url="https://gnupg.org/ftp/gcrypt"
+license=('LGPL-3.0-or-later')
+depends=('glibc' 'libgpg-error')
+source=("libksba-1.9.2.tar.bz2::https://gnupg.org/ftp/gcrypt/libksba/libksba-1.9.2.tar.bz2")
+sha256sums=('c7e7cf0fa8c556bcd80758bf2dc842bc023fd07461ea684789029db4252c1122')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "libksba-1.9.2"
+    sysroot_env
+    ./configure --prefix=/usr --sysconfdir=/etc --localstatedir=/var --disable-static --disable-nls --disable-doc --with-libgpg-error-prefix="$SYSROOT/usr" 
+    make
+}
+
+package() {
+    cd "libksba-1.9.2"
+    make DESTDIR="$pkgdir" install
+    garder
+}

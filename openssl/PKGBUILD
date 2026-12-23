@@ -1,0 +1,26 @@
+pkgname=openssl
+pkgver=3.5.10
+pkgrel=1
+pkgdesc="Chiffrement et TLS (branche LTS)"
+arch=('x86_64')
+url="https://github.com/openssl/openssl"
+license=('Apache-2.0')
+depends=('glibc')
+backup=('etc/ssl/openssl.cnf')
+source=("openssl-3.5.10.tar.gz::https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz")
+sha256sums=('809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03')
+
+. "$startdir/../commun.sh"
+
+build() {
+    cd "openssl-3.5.10"
+    sysroot_env
+    ./Configure linux-x86_64 --prefix=/usr --libdir=lib --openssldir=/etc/ssl shared no-tests no-docs
+    make
+}
+
+package() {
+    cd "openssl-3.5.10"
+    make DESTDIR="$pkgdir" install_sw install_ssldirs
+    garder
+}

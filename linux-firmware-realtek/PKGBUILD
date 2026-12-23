@@ -1,0 +1,15 @@
+pkgname=linux-firmware-realtek
+pkgver=20261222
+pkgrel=1
+pkgdesc="Micrologiciels des cartes réseau Realtek"
+arch=('x86_64')
+url="https://gitlab.com/kernel-firmware/linux-firmware"
+license=('LicenseRef-linux-firmware')
+depends=()
+options=('!strip')
+
+package() {
+    cp -a "$startdir/racine/." "$pkgdir/"
+    chown -R 0:0 "$pkgdir"
+    find "$pkgdir" -type d -exec chmod 755 {} +
+}

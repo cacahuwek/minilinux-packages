@@ -1,0 +1,13 @@
+usr/bin/nano
+usr/share/nano/awk.nanorc
+usr/share/nano/c.nanorc
+usr/share/nano/default.nanorc
+usr/share/nano/html.nanorc
+usr/share/nano/json.nanorc
+usr/share/nano/makefile.nanorc
+usr/share/nano/markdown.nanorc
+usr/share/nano/nanorc.nanorc
+usr/share/nano/patch.nanorc
+usr/share/nano/python.nanorc
+usr/share/nano/sh.nanorc
+usr/share/nano/xml.nanorc

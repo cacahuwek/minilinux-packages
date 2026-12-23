@@ -1,0 +1,17 @@
+pkgname=minilinux-keyring
+pkgver=1.0
+pkgrel=1
+pkgdesc="Clé publique qui authentifie les paquets de minilinux"
+arch=('any')
+license=('GPL-2.0-or-later')
+depends=('pacman')
+
+# minilinux.gpg et minilinux-trusted sont produits par pkg/creer-cle.sh
+package() {
+    cd "$startdir"
+    install -Dm644 -t "$pkgdir/usr/share/pacman/keyrings" minilinux.gpg minilinux-trusted
+    install -Dm755 init-keyring "$pkgdir/usr/lib/minilinux/init-keyring"
+    install -Dm644 minilinux-keyring.service "$pkgdir/usr/lib/systemd/system/minilinux-keyring.service"
+    mkdir -p "$pkgdir/usr/lib/systemd/system/multi-user.target.wants"
+    ln -s ../minilinux-keyring.service "$pkgdir/usr/lib/systemd/system/multi-user.target.wants/"
+}

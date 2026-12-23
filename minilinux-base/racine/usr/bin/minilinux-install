@@ -1,0 +1,133 @@
+#!/bin/bash
+# minilinux-install : installe minilinux sur un disque, depuis le système live (ISO).
+#
+# Le disque choisi est entièrement effacé, puis partitionné en GPT :
+#   1  BIOS boot   1 Mio   GRUB pour BIOS
+#   2  ESP FAT32  64 Mio   GRUB pour UEFI (chemin de secours /EFI/BOOT/BOOTX64.EFI)
+#   3  ext4       reste    le système
+# Le disque démarre ensuite aussi bien en BIOS qu'en UEFI.
+set -euo pipefail
+export PATH=/usr/bin
+
+TARGET=/mnt/target
+MEDIA=/mnt/media
+ARCHIVE=minilinux/rootfs.cpio.gz
+
+die()  { echo "*** $*" >&2; exit 1; }
+step() { echo; echo "==> $*"; }
+
+# Nom d'une partition : sda + 3 -> sda3, nvme0n1 + 3 -> nvme0n1p3
+part() { case "$1" in *[0-9]) echo "/dev/${1}p$2" ;; *) echo "/dev/$1$2" ;; esac; }
+
+cleanup() {
+    umount "$TARGET/boot/efi" 2>/dev/null || true
+    umount "$TARGET" 2>/dev/null || true
+    umount "$MEDIA" 2>/dev/null || true
+}
+trap cleanup EXIT
+
+[ "$(id -u)" = 0 ] || die "à lancer en root."
+
+echo "=============================================="
+echo "   Installation de minilinux"
+echo "=============================================="
+
+# 1. Le support d'installation (le CD ou la clé USB de l'ISO, étiqueté MINILINUX)
+step "Recherche du support d'installation"
+mkdir -p "$MEDIA" "$TARGET"
+media_dev=""
+for dev in $(blkid -t LABEL=MINILINUX -o device 2>/dev/null) /dev/sr*; do
+    [ -b "$dev" ] || continue
+    if mount -o ro "$dev" "$MEDIA" 2>/dev/null; then
+        if [ -f "$MEDIA/$ARCHIVE" ]; then media_dev=$dev; break; fi
+        umount "$MEDIA"
+    fi
+done
+[ -n "$media_dev" ] || die "support introuvable : démarrez sur l'ISO de minilinux (CD ou clé USB)."
+media_disk=$(lsblk -no PKNAME "$media_dev" 2>/dev/null || true)
+[ -n "$media_disk" ] || media_disk=$(basename "$media_dev")
+echo "Support : $media_dev ($(cat "$MEDIA/minilinux/build" 2>/dev/null || echo 'build inconnu'))"
+
+# 2. Choix du disque
+step "Disques disponibles"
+mapfile -t disks < <(lsblk -dno NAME,TYPE | awk '$2 == "disk" { print $1 }' | grep -vx "$media_disk" || true)
+[ ${#disks[@]} -gt 0 ] || die "aucun disque trouvé (le contrôleur de disque est-il pris en charge ?)."
+lsblk -dno NAME,SIZE,MODEL "${disks[@]/#//dev/}" | sed 's/^/    /'
+echo
+default=""
+[ ${#disks[@]} -eq 1 ] && default=${disks[0]}
+read -rp "Disque où installer minilinux${default:+ [$default]} : " disk
+disk=${disk:-$default}
+disk=${disk#/dev/}
+printf '%s\n' "${disks[@]}" | grep -qx "$disk" || die "disque « $disk » invalide."
+
+echo
+echo "ATTENTION : tout le contenu de /dev/$disk ($(lsblk -dno SIZE /dev/$disk | tr -d ' ')) va être EFFACÉ."
+read -rp "Tapez « oui » pour continuer : " answer
+[ "$answer" = oui ] || die "installation annulée."
+
+# 3. Partitionnement
+step "Partitionnement de /dev/$disk (GPT)"
+PARTUUID=$(cat /proc/sys/kernel/random/uuid)
+FSUUID=$(cat /proc/sys/kernel/random/uuid)
+wipefs -qa "/dev/$disk"
+sfdisk -q "/dev/$disk" <<EOF
+label: gpt
+start=2048,   size=2048,   type=21686148-6449-6E6F-744E-656564454649, name="bios-boot"
+start=4096,   size=131072, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name="esp"
+start=135168,              type=0FC63DAF-8483-4772-8E79-3D69D8477DE4, name="minilinux", uuid=$PARTUUID
+EOF
+P2=$(part "$disk" 2); P3=$(part "$disk" 3)
+for _ in $(seq 50); do [ -b "$P3" ] && break; sleep 0.1; done
+[ -b "$P3" ] || die "la partition $P3 n'est pas apparue."
+
+step "Formatage"
+mkfs.fat -F 32 -n MINIESP "$P2" > /dev/null 2>&1   # (avertissements iconv sans conséquence)
+mkfs.ext4 -F -q -L minilinux -U "$FSUUID" "$P3"
+echo "$P2 : FAT32 (ESP)   $P3 : ext4"
+
+# 4. Copie du système
+step "Copie du système"
+mount "$P3" "$TARGET"
+( cd "$TARGET" && gzip -dc "$MEDIA/$ARCHIVE" | cpio -idmu --quiet )
+mkdir -p "$TARGET/boot/grub" "$TARGET/boot/efi"
+cp "$MEDIA/boot/vmlinuz" "$TARGET/boot/vmlinuz"
+# Racine par UUID ; l'ESP n'est montée que pour réinstaller GRUB (noauto)
+ESPUUID=$(blkid -s UUID -o value "$P2")
+sed -i "s|^[^#[:space:]]\+\([[:space:]]\+/[[:space:]]\)|UUID=$FSUUID\1|" "$TARGET/etc/fstab"
+printf 'UUID=%s  /boot/efi  vfat  noauto,umask=0077  0  0\n' "$ESPUUID" >> "$TARGET/etc/fstab"
+# Garder la disposition du clavier choisie dans le live (setkeymap)
+cp /etc/vconsole.conf "$TARGET/etc/vconsole.conf"
+echo "$(du -sh "$TARGET" | cut -f1) copiés."
+
+# 5. Chargeur de démarrage
+step "Installation de GRUB (BIOS et UEFI)"
+/usr/lib/minilinux/mkgrubcfg "$PARTUUID" > "$TARGET/boot/grub/grub.cfg"
+grub-install --target=i386-pc --boot-directory="$TARGET/boot" "/dev/$disk" 2>&1 | grep -v '^Installing for' || true
+mount "$P2" "$TARGET/boot/efi"
+grub-install --target=x86_64-efi --efi-directory="$TARGET/boot/efi" --boot-directory="$TARGET/boot" \
+    --removable --no-nvram 2>&1 | grep -v '^Installing for' || true
+[ -f "$TARGET/boot/grub/i386-pc/core.img" ]          || die "échec de grub-install (BIOS)."
+[ -f "$TARGET/boot/efi/EFI/BOOT/BOOTX64.EFI" ]       || die "échec de grub-install (UEFI)."
+
+# 6. Mot de passe root
+step "Mot de passe root du système installé"
+while true; do
+    read -rsp "Nouveau mot de passe root : " pw1; echo
+    read -rsp "Confirmez le mot de passe : " pw2; echo
+    if [ -z "$pw1" ]; then echo "Le mot de passe ne peut pas être vide."; continue; fi
+    if [ "$pw1" != "$pw2" ]; then echo "Les mots de passe diffèrent, recommencez."; continue; fi
+    break
+done
+echo "root:$pw1" | chpasswd -R "$TARGET"
+unset pw1 pw2
+echo "Mot de passe enregistré."
+
+sync
+cleanup
+trap - EXIT
+echo
+echo "=============================================="
+echo "   minilinux est installé sur /dev/$disk."
+echo "   Retirez l'ISO (CD ou clé USB), puis : reboot"
+echo "=============================================="

@@ -1,0 +1,12 @@
+#!/bin/bash
+# Prépare le trousseau de pacman : au premier démarrage, puis quand minilinux-keyring change.
+# Chaque machine crée sa propre clé locale : elle ne doit jamais se trouver dans l'ISO.
+set -e
+export PATH=/usr/bin
+fait=/etc/pacman.d/gnupg/.minilinux
+cle=/usr/share/pacman/keyrings/minilinux.gpg
+cmp -s "$cle" "$fait" && exit 0
+pacman-key --init
+pacman-key --populate minilinux
+cp "$cle" "$fait"
+gpgconf --homedir /etc/pacman.d/gnupg --kill all
